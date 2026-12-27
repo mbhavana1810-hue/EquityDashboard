@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PE Equity - Student Voice</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f1fa;
+  margin: 0;
+  color: #222;
+}
+header {
+  background: #51469b;
+  color: white;
+  padding: 24px;
+  text-align: center;
+}
+main {
+  max-width: 850px;
+  margin: auto;
+  padding: 16px;
+}
+section {
+  background: white;
+  padding: 22px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #0001;
+}
+label {
+  display: block;
+  margin: 12px 0;
+}
+select, button {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  font-size: 16px;
+  border-radius: 8px;
+}
+button {
+  background: #51469b;
+  color: white;
+  border: 0;
+  cursor: pointer;
+}
+.notice {
+  background: #eeeafa;
+  padding: 14px;
+  border-radius: 8px;
+}
+.track {
+  background: #e8e6ef;
+  height: 14px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.bar {
+  background: #7565bd;
+  height: 100%;
+}
+.result {
+  margin: 16px 0;
+}
+#message {
+  color: #176438;
+  font-weight: bold;
+}
+footer {
+  text-align: center;
+  padding: 20px;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>PE Equity Check</h1>
+<p>Student Voice and Activity Voting</p>
+</header>
+
+<main>
+
+<section>
+<h2>Anonymous Student Input</h2>
+
+<p class="notice">
+Your voice matters. This anonymous demonstration
+does not ask for your name, login or contact
+details. Use simulated responses only.
+Do not provide personal information.
+</p>
+
+<form id="studentForm">
+
+<label for="barrier">
+What barrier can affect participation in PE?
+</label>
+
+<select id="barrier" required>
+<option value="">Select a barrier</option>
+<option>Fear of judgement</option>
+<option>Limited equipment access</option>
+<option>Unsafe or uncomfortable spaces</option>
+<option>Discomfort during periods</option>
+<option>Lack of confidence</option>
+<option>No barrier</option>
+</select>
+
+<label for="activity">
+Which activity would you prefer?
+</label>
+
+<select id="activity" required>
+<option value="">Select an activity</option>
+<option>Yoga</option>
+<option>Dance</option>
+<option>Football</option>
+<option>Badminton</option>
+<option>Walking and fitness</option>
+<option>Inclusive team games</option>
+</select>
+
+<button type="submit">
+Submit Anonymous Response
+</button>
+
+<p id="message" role="status"></p>
+
+</form>
+</section>
+
+<section>
+<h2>Teacher Summary</h2>
+<p>Simulated data and anonymous aggregate totals only.</p>
+
+<h3>Total Responses: <span id="total">12</span></h3>
+
+<h3>Participation Barriers</h3>
+<div id="barrierResults"></div>
+
+<h3>Activity Preferences</h3>
+<div id="activityResults"></div>
+
+<button type="button" id="reset">
+Reset Demo Data
+</button>
+
+<p>
+Individual responses and student identifiers
+are not stored or displayed.
+</p>
+</section>
+
+</main>
+
+<footer>
+PE Equity Check | Student Voice | Task 3
+</footer>
+
+<script>
+const initialBarriers = {
+  "Fear of judgement": 3,
+  "Limited equipment access": 2,
+  "Unsafe or uncomfortable spaces": 2,
+  "Discomfort during periods": 2,
+  "Lack of confidence": 2,
+  "No barrier": 1
+};
+
+const initialActivities = {
+  "Yoga": 2,
+  "Dance": 3,
+  "Football": 2,
+  "Badminton": 2,
+  "Walking and fitness": 1,
+  "Inclusive team games": 2
+};
+
+let barriers = {...initialBarriers};
+let activities = {...initialActivities};
+let total = 12;
+
+function showResults(id, data) {
+  document.getElementById(id).innerHTML =
+    Object.entries(data).map(([name, count]) => {
+      const percent = total
+        ? Math.round(count / total * 100)
+        : 0;
+
+      return `
+        <div class="result">
+          <p>${name}: <strong>${count}</strong>
+          (${percent}%)</p>
+          <div class="track" aria-hidden="true">
+            <div class="bar"
+              style="width:${percent}%">
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+}
+
+function render() {
+  document.getElementById("total").textContent = total;
+  showResults("barrierResults", barriers);
+  showResults("activityResults", activities);
+}
+
+document.getElementById("studentForm")
+.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const barrier =
+    document.getElementById("barrier").value;
+
+  const activity =
+    document.getElementById("activity").value;
+
+  if (!barrier || !activity) return;
+
+  barriers[barrier]++;
+  activities[activity]++;
+  total++;
+
+  render();
+  this.reset();
+
+  document.getElementById("message").textContent =
+    "Thank you! Your anonymous demo response was counted.";
+});
+
+document.getElementById("reset")
+.addEventListener("click", function() {
+  barriers = {...initialBarriers};
+  activities = {...initialActivities};
+  total = 12;
+  document.getElementById("message").textContent =
+    "Simulated data restored.";
+  render();
+});
+
+render();
+</script>
+
+</body>
+</html>
