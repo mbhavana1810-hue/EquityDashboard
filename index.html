@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equity Check Dashboard</title>
+<style>
+* {box-sizing:border-box}
+body {font-family:Arial,sans-serif;background:#f4f6fb;color:#243047;margin:0;padding:18px}
+main {max-width:1000px;margin:auto}
+header {background:#51469b;color:white;padding:24px;border-radius:14px}
+h1 {font-size:26px;margin:0}
+.card {background:white;padding:18px;margin:15px 0;border-radius:12px;box-shadow:0 2px 8px #0001}
+select {padding:10px;border:1px solid #ccc;border-radius:8px;width:100%;margin:8px 0;font-size:16px}
+.track {background:#e8eaf2;border-radius:8px;height:16px;overflow:hidden}
+.bar {background:#7565bd;height:100%;border-radius:8px}
+.label {display:flex;justify-content:space-between;gap:10px;margin:12px 0 5px}
+small {color:#555}
+table {border-collapse:collapse;width:100%;font-size:13px}
+th,td {padding:10px;border-bottom:1px solid #ddd;text-align:left}
+th {background:#eeedf8}
+.scroll {overflow-x:auto}
+.note {background:#eeedf8;padding:12px;border-radius:8px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>PE Equity Check Dashboard</h1>
+<p>School participation and access gaps</p>
+<strong>Simulated data only</strong>
+</header>
+
+<div class="card">
+<h2>Dashboard filters</h2>
+<label for="grade">Grade band</label>
+<select id="grade" onchange="render()">
+<option value="All">All grades</option>
+<option>1-3</option>
+<option>4-6</option>
+<option>7-8</option>
+<option>9-10</option>
+</select>
+
+<label for="gender">Gender category</label>
+<select id="gender" onchange="render()">
+<option value="All">All categories</option>
+<option>Female</option>
+<option>Male</option>
+<option>Other</option>
+<option>Prefer not to say</option>
+<option>Not reported</option>
+</select>
+
+<p class="note">Select a grade band to compare gender categories. Select a gender category to compare grade bands.</p>
+</div>
+
+<div class="card">
+<h2>How to read the dashboard</h2>
+<p>Compare the labelled numerical values between groups. Higher values indicate greater access or opportunities.</p>
+<p>Differences may indicate access gaps but do not prove their cause.</p>
+<p>Text labels, numerical values and tables make the information understandable without colour alone.</p>
+<p>No individual students are ranked. All records are fictional.</p>
+</div>
+
+<div id="charts"></div>
+
+<div class="card">
+<h2>Grade and gender comparison</h2>
+<p id="tableContext"></p>
+<p>Swipe the table horizontally to view all five measures.</p>
+<div class="scroll" tabindex="0" aria-label="Grade and gender comparison table">
+<table>
+<thead>
+<tr>
+<th scope="col">Grade</th>
+<th scope="col">Gender</th>
+<th scope="col">Space %</th>
+<th scope="col">Equipment %</th>
+<th scope="col">Minutes/week</th>
+<th scope="col">Leadership/term</th>
+<th scope="col">Competition/term</th>
+</tr>
+</thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h2>Privacy and interpretation</h2>
+<p>All data is simulated. No personal student information, health records or individual rankings are collected or displayed.</p>
+<p>Access gaps should support further discussion and investigation, not assumptions about students or gender categories.</p>
+</div>
+</main>
+
+<script>
+const grades=["1-3","4-6","7-8","9-10"];
+const genders=["Female","Male","Other","Prefer not to say","Not reported"];
+
+const data=grades.flatMap((grade,i)=>
+ genders.map((gender,j)=>({
+ grade,gender,
+ space:65+((i*13+j*7)%31),
+ equipment:60+((i*9+j*11)%36),
+ time:60+i*10+(j%2)*5,
+ leadership:1+((i+j)%4),
+ competition:1+((i*2+j)%3)
+ }))
+);
+
+const measures=[
+ ["1. Space access","space",100,"%","Percentage with suitable activity space"],
+ ["2. Equipment access","equipment",100,"%","Percentage with suitable equipment"],
+ ["3. Activity time","time",120," min/week","Average activity minutes per week"],
+ ["4. Leadership opportunities","leadership",4," per term","Leadership opportunities per term"],
+ ["5. Competition opportunities","competition",3," per term","Competition opportunities per term"]
+];
+
+function render(){
+ const g=document.getElementById("grade").value;
+ const s=document.getElementById("gender").value;
+
+ const filtered=data.filter(d=>
+ (g==="All"||d.grade===g)&&
+ (s==="All"||d.gender===s));
+
+ const gradeLabel=g==="All"?"All grades":g;
+ const genderLabel=s==="All"?"All categories":s;
+
+ const key=s==="All"?"gender":"grade";
+ const groups=[...new Set(filtered.map(d=>d[key]))];
+
+ document.getElementById("charts").innerHTML=
+ measures.map(([title,k,max,unit,description])=>`
+ <section class="card">
+ <h2>${title}</h2>
+ <p><strong>Grade:</strong> ${gradeLabel}</p>
+ <p><strong>Gender:</strong> ${genderLabel}</p>
+ <small>${description}</small>
+ <p>Comparison by ${key==="gender"?"gender category":"grade band"}. Values are averages of the selected simulated group records.</p>
+ ${groups.map(group=>{
+ const r=filtered.filter(d=>d[key]===group);
+ const v=r.reduce((sum,d)=>sum+d[k],0)/r.length;
+ return `<div class="label">
+ <span>${group}</span>
+ <strong>${Number(v.toFixed(1))}${unit}</strong>
+ </div>
+ <div class="track" aria-hidden="true">
+ <div class="bar" style="width:${v/max*100}%"></div>
+ </div>`;
+ }).join("")}
+ </section>`).join("");
+
+ document.getElementById("tableContext").textContent=
+ "Grade: "+gradeLabel+" | Gender: "+genderLabel+
+ " | Simulated group records: "+filtered.length;
+
+ document.getElementById("rows").innerHTML=
+ filtered.map(d=>`<tr>
+ <td>${d.grade}</td>
+ <td>${d.gender}</td>
+ <td>${d.space}</td>
+ <td>${d.equipment}</td>
+ <td>${d.time}</td>
+ <td>${d.leadership}</td>
+ <td>${d.competition}</td>
+ </tr>`).join("");
+}
+render();
+</script>
+</body>
+</html>
