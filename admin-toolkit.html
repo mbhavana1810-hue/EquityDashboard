@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PE Equity Check - Admin Toolkit</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f1fa;
+  color: #222;
+  line-height: 1.5;
+}
+header {
+  background: #514398;
+  color: white;
+  padding: 28px 16px;
+  text-align: center;
+}
+header h1 { margin: 0; }
+main {
+  max-width: 850px;
+  margin: auto;
+  padding: 15px;
+}
+section {
+  background: white;
+  padding: 20px;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px #00000012;
+}
+h2 { color: #514398; }
+label {
+  display: block;
+  font-weight: bold;
+  margin-top: 12px;
+}
+input, select, textarea, button {
+  width: 100%;
+  padding: 12px;
+  margin: 7px 0;
+  border-radius: 8px;
+  font-size: 16px;
+}
+input, select, textarea {
+  border: 1px solid #777;
+  background: white;
+}
+button {
+  background: #514398;
+  color: white;
+  border: none;
+  cursor: pointer;
+  min-height: 44px;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #1675bd;
+  outline-offset: 3px;
+}
+.secondary { background: #444; }
+.notice {
+  background: #eee9fa;
+  padding: 14px;
+  border-radius: 8px;
+}
+.item {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 14px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.bar {
+  height: 12px;
+  background: #e5e3eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.fill {
+  height: 100%;
+  background: #7562bf;
+}
+.status {
+  font-weight: bold;
+  color: #17613a;
+}
+nav a {
+  display: block;
+  padding: 8px;
+  color: #514398;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>PE Equity Check</h1>
+<p>Admin Toolkit and Joined Journeys</p>
+</header>
+
+<main>
+
+<section>
+<h2>Prototype Navigation</h2>
+<p class="notice">
+Demonstration using simulated data only.
+Do not enter names, contact details,
+health records or personal information.
+</p>
+<nav>
+<a href="#admin">Admin editing</a>
+<a href="#toolkit">Teacher toolkit</a>
+<a href="#equity">Equity action and progress</a>
+<a href="#student">Anonymous student voice</a>
+<a href="#teacher">Teacher response</a>
+</nav>
+</section>
+
+<section id="admin">
+<h2>1. Admin Content Editor</h2>
+
+<form id="adminForm">
+<label for="editItem">Create or edit content</label>
+<select id="editItem"></select>
+
+<label for="contentType">Content type</label>
+<select id="contentType">
+<option>Activity</option>
+<option>Wellbeing Module</option>
+</select>
+
+<label for="contentTitle">Title</label>
+<input id="contentTitle" required maxlength="80">
+
+<label for="contentDescription">Description</label>
+<textarea id="contentDescription"
+rows="3" required maxlength="300"></textarea>
+
+<button type="submit">Save Content</button>
+</form>
+
+<p id="adminStatus" class="status"
+role="status"></p>
+</section>
+
+<section id="toolkit">
+<h2>2. Teacher Toolkit</h2>
+<p>Admin changes appear here immediately.</p>
+<div id="toolkitList"></div>
+</section>
+
+<section id="equity">
+<h2>3. Equity Access Journey</h2>
+
+<p class="notice">
+Simulated class equipment access comparison.
+</p>
+
+<div id="accessResults"></div>
+
+<p id="gapResult"></p>
+
+<form id="actionForm">
+<label for="actionChoice">Choose an improvement action</label>
+<select id="actionChoice">
+<option value="Rotate equipment fairly">
+Rotate equipment fairly
+</option>
+<option value="Provide equal activity time">
+Provide equal activity time
+</option>
+<option value="Create inclusive activity groups">
+Create inclusive activity groups
+</option>
+</select>
+
+<label for="progressChoice">Progress check</label>
+<select id="progressChoice">
+<option>Planned</option>
+<option>In progress</option>
+<option>Completed</option>
+</select>
+
+<button type="submit">Save Action and Progress</button>
+</form>
+
+<p id="actionResult" role="status"></p>
+
+<button id="checkProgress" type="button">
+Run Simulated Follow-up Check
+</button>
+<p id="progressResult" role="status"></p>
+</section>
+
+<section id="student">
+<h2>4. Anonymous Student Voice</h2>
+
+<p class="notice">
+No name, login or contact details required.
+Use simulated responses only.
+</p>
+
+<form id="studentForm">
+
+<label for="barrier">Participation barrier</label>
+<select id="barrier" required>
+<option value="">Select a barrier</option>
+<option>Fear of judgement</option>
+<option>Limited equipment access</option>
+<option>Unsafe spaces</option>
+<option>Discomfort during periods</option>
+<option>Lack of confidence</option>
+<option>No barrier</option>
+</select>
+
+<label for="activity">Preferred activity</label>
+<select id="activity" required>
+<option value="">Select an activity</option>
+<option>Yoga</option>
+<option>Dance</option>
+<option>Football</option>
+<option>Walking</option>
+<option>Team games</option>
+</select>
+
+<button type="submit">Submit Anonymous Vote</button>
+</form>
+
+<p id="studentStatus" class="status"
+role="status"></p>
+</section>
+
+<section id="teacher">
+<h2>5. Teacher Summary and Response</h2>
+<p>Grouped feedback and totals only.</p>
+
+<p id="totalResponses"></p>
+
+<h3>Participation Barriers</h3>
+<div id="barrierResults"></div>
+
+<h3>Activity Preferences</h3>
+<div id="activityResults"></div>
+
+<form id="responseForm">
+
+<label for="theme">Feedback theme</label>
+<select id="theme"></select>
+
+<label for="teacherAction">Teacher response</label>
+<select id="teacherAction">
+<option>Offer supportive non-competitive activities</option>
+<option>Improve equipment availability</option>
+<option>Review activity space safety</option>
+<option>Offer flexible participation options</option>
+<option>Provide inclusive encouragement</option>
+</select>
+
+<button type="submit">Save Teacher Response</button>
+</form>
+
+<p id="teacherResult" role="status"></p>
+</section>
+
+<section>
+<h2>6. Demo Controls</h2>
+<p>Changes are kept during this page session.
+Reset restores the original simulated data.</p>
+
+<button class="secondary" id="resetDemo"
+type="button">Reset Demo</button>
+
+<p id="resetStatus" role="status"></p>
+</section>
+
+</main>
+
+<script>
+const el = id => document.getElementById(id);
+
+let content, barriers, activities, improved;
+let savedAction, savedResponse;
+
+function resetData() {
+  content = [
+    {
+      type: "Activity",
+      title: "Inclusive Team Games",
+      description: "Rotate roles and equipment fairly."
+    },
+    {
+      type: "Wellbeing Module",
+      title: "Confidence and Wellbeing",
+      description: "Encourage supportive participation."
+    }
+  ];
+
+  barriers = {
+    "Fear of judgement": 3,
+    "Limited equipment access": 2,
+    "Unsafe spaces": 2,
+    "Discomfort during periods": 2,
+    "Lack of confidence": 2,
+    "No barrier": 1
+  };
+
+  activities = {
+    "Yoga": 3,
+    "Dance": 2,
+    "Football": 3,
+    "Walking": 2,
+    "Team games": 2
+  };
+
+  improved = false;
+  savedAction = null;
+  savedResponse = null;
+}
+
+function renderToolkit() {
+  el("toolkitList").replaceChildren();
+  el("editItem").replaceChildren(
+    new Option("Create new content", "")
+  );
+
+  content.forEach((item, index) => {
+    const box = document.createElement("div");
+    box.className = "item";
+
+    const heading = document.createElement("h3");
+    heading.textContent = item.title;
+
+    const type = document.createElement("strong");
+    type.textContent = item.type;
+
+    const description = document.createElement("p");
+    description.textContent = item.description;
+
+    box.append(heading, type, description);
+    el("toolkitList").append(box);
+
+    el("editItem").add(
+      new Option(item.title, index)
+    );
+  });
+}
+
+el("editItem").addEventListener("change", () => {
+  const index = el("editItem").value;
+
+  if (index === "") {
+    el("adminForm").reset();
+    return;
+  }
+
+  const item = content[Number(index)];
+  el("contentType").value = item.type;
+  el("contentTitle").value = item.title;
+  el("contentDescription").value = item.description;
+});
+
+el("adminForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const index = el("editItem").value;
+  const item = {
+    type: el("contentType").value,
+    title: el("contentTitle").value.trim(),
+    description: el("contentDescription").value.trim()
+  };
+
+  if (!item.title || !item.description) {
+    el("adminStatus").textContent =
+      "Please enter a title and description.";
+    return;
+  }
+
+  if (index === "") {
+    content.push(item);
+  } else {
+    content[Number(index)] = item;
+  }
+
+  renderToolkit();
+  el("adminForm").reset();
+  el("adminStatus").textContent =
+    "Content saved. Teacher toolkit updated.";
+});
+
+function addBar(container, label, value, percent) {
+  const text = document.createElement("p");
+  text.textContent =
+    label + ": " + value + " (" + percent + "%)";
+
+  const bar = document.createElement("div");
+  bar.className = "bar";
+  bar.setAttribute("aria-hidden", "true");
+
+  const fill = document.createElement("div");
+  fill.className = "fill";
+  fill.style.width = percent + "%";
+
+  bar.append(fill);
+  container.append(text, bar);
+}
+
+function renderAccess() {
+  const container = el("accessResults");
+  container.replaceChildren();
+
+  const a = 80;
+  const b = improved ? 70 : 50;
+
+  addBar(container, "Group A", "8 of 10", a);
+  addBar(container, "Group B",
+    improved ? "7 of 10" : "5 of 10", b);
+
+  el("gapResult").textContent =
+    "Equipment access gap: " +
+    (a - b) + " percentage points.";
+}
+
+el("actionForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  savedAction = {
+    action: el("actionChoice").value,
+    status: el("progressChoice").value
+  };
+
+  el("actionResult").textContent =
+    "Recorded action: " + savedAction.action +
+    ". Status: " + savedAction.status + ".";
+});
+
+el("checkProgress").addEventListener("click", () => {
+  if (!savedAction) {
+    el("progressResult").textContent =
+      "Save an improvement action first.";
+    return;
+  }
+
+  improved = true;
+  renderAccess();
+
+  el("progressResult").textContent =
+    "Simulated follow-up: access gap reduced " +
+    "from 30 to 10 percentage points. " +
+    "This is illustrative, not real evidence.";
+});
+
+function renderSummary() {
+  const total = Object.values(barriers)
+    .reduce((sum, value) => sum + value, 0);
+
+  el("totalResponses").textContent =
+    "Total simulated responses: " + total;
+
+  el("barrierResults").replaceChildren();
+  el("activityResults").replaceChildren();
+  el("theme").replaceChildren();
+
+  Object.entries(barriers).forEach(([name, count]) => {
+    addBar(el("barrierResults"), name, count,
+      Math.round(count / total * 100));
+
+    el("theme").add(new Option(name, name));
+  });
+
+  Object.entries(activities).forEach(([name, count]) => {
+    addBar(el("activityResults"), name, count,
+      Math.round(count / total * 100));
+  });
+}
+
+el("studentForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const barrier = el("barrier").value;
+  const activity = el("activity").value;
+
+  if (!barrier || !activity) return;
+
+  barriers[barrier]++;
+  activities[activity]++;
+
+  renderSummary();
+  el("studentForm").reset();
+
+  el("studentStatus").textContent =
+    "Anonymous simulated vote submitted.";
+});
+
+el("responseForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  savedResponse = {
+    theme: el("theme").value,
+    action: el("teacherAction").value
+  };
+
+  el("teacherResult").textContent =
+    "Response to grouped theme: " +
+    savedResponse.theme + ". Action: " +
+    savedResponse.action + ".";
+});
+
+el("resetDemo").addEventListener("click", () => {
+  resetData();
+  renderToolkit();
+  renderAccess();
+  renderSummary();
+
+  document.querySelectorAll("form")
+    .forEach(form => form.reset());
+
+  [
+    "adminStatus",
+    "actionResult",
+    "progressResult",
+    "studentStatus",
+    "teacherResult"
+  ].forEach(id => {
+    el(id).textContent = "";
+  });
+
+  el("resetStatus").textContent =
+    "Demo reset successfully.";
+});
+
+resetData();
+renderToolkit();
+renderAccess();
+renderSummary();
+</script>
+
+</body>
+</html>
